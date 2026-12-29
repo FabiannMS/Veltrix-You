@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { Outlet, NavLink, useNavigate } from 'react-router'
-import { Sparkles, Info, Server, Brain, ArrowUpRight, GitBranch, Lightbulb, MessageSquare, LogOut, X, Menu, LayoutDashboard, Brain as BrainIcon } from 'lucide-react'
+import { Info, Server, Brain, ArrowUpRight, GitBranch, Lightbulb, MessageSquare, LogOut, X, Menu, LayoutDashboard, Brain as BrainIcon } from 'lucide-react'
 import { api } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -41,9 +41,9 @@ export default function DashboardLayout({ onLogout }: Props) {
   const sidebar = (
     <aside className="h-full bg-card flex flex-col">
       <div className="p-4 border-b border-border flex items-center justify-between">
-        <h1 className="font-bold text-lg flex items-center gap-2">
-          <Sparkles size={20} className="text-primary" />
-          OpenAsk
+        <h1 className="font-bold text-lg flex items-center gap-2.5">
+          <img src="/veltrix-logo.jpg" alt="Veltrix" className="w-7 h-7 rounded-lg object-cover ring-1 ring-white/10" />
+          Veltrix
         </h1>
         <button onClick={() => setSidebarOpen(false)} className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted md:hidden">
           <X size={16} />
@@ -101,7 +101,7 @@ export default function DashboardLayout({ onLogout }: Props) {
               {avatarUrl ? (
                 <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
               ) : (
-                <span className="text-xs font-semibold text-foreground bg-muted w-full h-full flex items-center justify-center">O</span>
+                <span className="text-xs font-semibold text-foreground bg-muted w-full h-full flex items-center justify-center">V</span>
               )}
             </button>
             {dropdown && (

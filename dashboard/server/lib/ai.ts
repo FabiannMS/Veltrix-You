@@ -52,8 +52,8 @@ export async function* streamChat(messages: ChatMessage[]): AsyncGenerator<Strea
     Authorization: `Bearer ${provider.apiKey}`,
   }
   if (provider.id === 'openrouter') {
-    headers['HTTP-Referer'] = 'https://openask.app'
-    headers['X-Title'] = 'OpenAsk'
+    headers['HTTP-Referer'] = 'https://veltrix.app'
+    headers['X-Title'] = 'Veltrix'
   }
 
   const msgs: any[] = systemPrompt

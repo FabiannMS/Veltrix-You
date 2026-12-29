@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { Sparkles } from 'lucide-react'
 import { api } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -35,11 +34,9 @@ export default function LoginPage({ onLogin }: Props) {
       <Card className="w-full max-w-sm border-border/50">
         <CardHeader className="text-center pb-2">
           <div className="flex justify-center mb-4">
-            <div className="w-14 h-14 rounded-2xl bg-primary/15 flex items-center justify-center">
-              <Sparkles size={28} className="text-primary" />
-            </div>
+            <img src="/veltrix-logo.jpg" alt="Veltrix" className="w-16 h-16 rounded-2xl object-cover shadow-lg ring-1 ring-white/10" />
           </div>
-          <CardTitle className="text-xl">OpenAsk</CardTitle>
+          <CardTitle className="text-xl">Veltrix</CardTitle>
           <p className="text-sm text-muted-foreground mt-1">Enter password to access dashboard</p>
         </CardHeader>
         <CardContent>

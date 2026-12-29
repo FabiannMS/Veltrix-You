@@ -1,7 +1,16 @@
 {
-  "name": "openask",
+  "name": "veltrix",
   "version": "1.0.0",
   "private": true,
+  "workspaces": [
+    "dashboard"
+  ],
+  "scripts": {
+    "dev": "npm --prefix dashboard run dev",
+    "build": "npm --prefix dashboard run build",
+    "start": "npm --prefix dashboard run start",
+    "lint": "npm --prefix dashboard exec -- tsc --noEmit -p dashboard/tsconfig.json"
+  },
   "dependencies": {
     "chrome-devtools-mcp": "^1.3.0",
     "react": "19.2.3",

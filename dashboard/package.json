@@ -1,13 +1,13 @@
 {
-  "name": "openask-dashboard",
+  "name": "veltrix-dashboard",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"vite\" \"tsx watch server/index.ts\"",
+    "dev": "vite build && tsx server/index.ts",
     "build": "vite build && tsc -p tsconfig.node.json",
-    "start": "prisma generate --schema=server/prisma/schema.prisma && prisma db push --schema=server/prisma/schema.prisma && tsx server/index.ts",
-    "postinstall": "prisma generate --schema=server/prisma/schema.prisma",
+    "start": "tsx server/index.ts",
+    "postinstall": "prisma generate --schema=server/prisma/schema.prisma || true",
     "db:generate": "prisma generate --schema=server/prisma/schema.prisma",
     "db:push": "prisma db push --schema=server/prisma/schema.prisma",
     "db:seed": "tsx server/prisma/seed.ts"

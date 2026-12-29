@@ -230,13 +230,16 @@ export default function ChatPage() {
           <button onClick={() => setSidebar(true)} className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
-          <span className="text-sm font-semibold text-foreground hidden sm:inline">OpenAsk</span>
+          <div className="flex items-center gap-2">
+            <img src="/veltrix-logo.jpg" alt="Veltrix" className="w-6 h-6 rounded-md object-cover ring-1 ring-white/10" />
+            <span className="text-sm font-semibold text-foreground hidden sm:inline">Veltrix</span>
+          </div>
           <div className="relative" ref={dropdownRef}>
             <button onClick={() => setDropdown(!dropdown)} className="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden border border-border hover:ring-2 hover:ring-accent/40 transition-all">
               {avatarUrl ? (
                 <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
               ) : (
-                <span className="text-xs font-semibold text-foreground bg-muted w-full h-full flex items-center justify-center">O</span>
+                <span className="text-xs font-semibold text-foreground bg-muted w-full h-full flex items-center justify-center">V</span>
               )}
             </button>
             {dropdown && (
@@ -261,9 +264,7 @@ export default function ChatPage() {
           <div className="max-w-3xl mx-auto px-4 py-6 space-y-5">
             {messages.length === 0 && !error && (
               <div className="flex flex-col items-center justify-center min-h-[50vh] text-center px-4">
-                <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center mb-4">
-                  <Bot size={22} className="text-muted-foreground" />
-                </div>
+                <img src="/veltrix-logo.jpg" alt="Veltrix" className="w-14 h-14 rounded-2xl object-cover shadow-lg ring-1 ring-white/10 mb-4" />
                 <h1 className="text-lg font-semibold text-foreground mb-1">What can I help you with?</h1>
                 <p className="text-sm text-muted-foreground">Ask a question or start a conversation</p>
               </div>

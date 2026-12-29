@@ -159,7 +159,7 @@ export async function executeTool(name: string, args: Record<string, any>): Prom
 async function webSearch(query: string): Promise<string> {
   const url = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`
   const res = await fetch(url, {
-    headers: { 'User-Agent': 'OpenAsk/1.0' },
+    headers: { 'User-Agent': 'Veltrix/1.0' },
   })
   if (!res.ok) throw new Error(`Search failed: ${res.status}`)
 

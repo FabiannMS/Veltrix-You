@@ -9,8 +9,11 @@ export default defineConfig({
     alias: { '@': path.resolve(__dirname, './src') },
   },
   server: {
+    host: '0.0.0.0',
+    port: 3000,
+    allowedHosts: true,
     proxy: {
-      '/api': 'http://localhost:20130',
+      '/api': 'http://localhost:3000',
     },
   },
 });
