@@ -1,0 +1,12 @@
+{
+	"appId": "com.veltrix.app",
+	"appName": "Veltrix",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "http",
+		"cleartext": true
+	},
+	"android": {
+		"allowMixedContent": true
+	}
+}

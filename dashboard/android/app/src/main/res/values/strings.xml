@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Veltrix</string>
+    <string name="title_activity_main">Veltrix</string>
+    <string name="package_name">com.veltrix.app</string>
+    <string name="custom_url_scheme">com.veltrix.app</string>
+</resources>

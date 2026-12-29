@@ -4,7 +4,6 @@ import { api, type Provider, type TunnelStatus, type TokenUsage, type Settings }
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
-import { Label } from '@/components/ui/label'
 import TokenChart from '@/components/token-chart'
 
 export default function OverviewPage() {

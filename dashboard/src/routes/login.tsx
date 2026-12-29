@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { api } from '@/lib/api'
+import { api, getServerUrl, setServerUrl } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -12,12 +12,17 @@ export default function LoginPage({ onLogin }: Props) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showServer, setShowServer] = useState(false)
+  const [serverInput, setServerInput] = useState(() => getServerUrl())
   const navigate = useNavigate()
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
     setLoading(true)
+    if (showServer) {
+      setServerUrl(serverInput)
+    }
     try {
       const res = await api.login(password)
       onLogin(res.token)
@@ -30,7 +35,7 @@ export default function LoginPage({ onLogin }: Props) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-sm border-border/50">
         <CardHeader className="text-center pb-2">
           <div className="flex justify-center mb-4">
@@ -47,10 +52,34 @@ export default function LoginPage({ onLogin }: Props) {
                 onChange={(e) => setPassword(e.target.value)} autoFocus
                 placeholder="Enter password" />
             </div>
+            {showServer && (
+              <div className="space-y-1.5">
+                <Label htmlFor="serverUrl">Backend URL (Android / Termux)</Label>
+                <Input
+                  id="serverUrl"
+                  type="url"
+                  value={serverInput}
+                  onChange={(e) => setServerInput(e.target.value)}
+                  placeholder="http://127.0.0.1:3000"
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  Déjalo vacío en web. En APK usa tu servidor Termux o túnel.
+                </p>
+              </div>
+            )}
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Signing in...' : 'Sign In'}
             </Button>
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => setShowServer((v) => !v)}
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {showServer ? 'Ocultar configuración de servidor' : 'Configurar servidor (Android / Termux)'}
+              </button>
+            </div>
           </form>
         </CardContent>
       </Card>

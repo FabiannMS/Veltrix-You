@@ -11,8 +11,19 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
+    "typeRoots": [
+      "./dashboard/node_modules/@types",
+      "./node_modules/@types"
+    ],
     "paths": {
       "@/*": ["./dashboard/src/*"]
     }
-  }
+  },
+  "exclude": [
+    "node_modules",
+    "dashboard/node_modules",
+    "dashboard/dist",
+    "dashboard/dist-server",
+    "dashboard/android"
+  ]
 }

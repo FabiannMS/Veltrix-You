@@ -3,9 +3,17 @@ set -e
 
 cd "$(dirname "$0")/dashboard"
 
-# Generate Prisma client + push schema
-npx prisma generate --schema=server/prisma/schema.prisma --no-hints 2>/dev/null
-npx prisma db push --schema=server/prisma/schema.prisma --accept-data-loss 2>/dev/null
+export PORT="${PORT:-3000}"
 
-# Start dev server (Vite frontend + API backend)
-npx concurrently "vite" "tsx watch server/index.ts"
+if [ ! -d "node_modules" ]; then
+  echo "Installing dependencies..."
+  npm install --no-audit --no-fund --ignore-scripts
+fi
+
+if [ ! -d "dist" ] || [ ! -f "dist-server/index.js" ]; then
+  echo "Building Veltrix frontend and backend..."
+  npm run build
+fi
+
+echo "Starting Veltrix on http://0.0.0.0:${PORT} (SQLite WASM via sql.js)..."
+exec node dist-server/index.js

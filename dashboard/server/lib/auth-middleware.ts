@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express'
+import type { Request, Response, NextFunction } from 'express'
 import { randomBytes } from 'crypto'
 import prisma from '../prisma/client'
 

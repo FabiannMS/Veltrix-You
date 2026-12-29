@@ -46,7 +46,7 @@ router.post('/:id/items', async (req, res) => {
   const { model } = req.body
   if (!model) return res.status(400).json({ error: 'Model is required' })
   const count = await prisma.comboItem.count({ where: { comboId: id } })
-  const item = await prisma.comboItem.create({
+  await prisma.comboItem.create({
     data: { model, comboId: id, order: count },
   })
   const combo = await prisma.combo.findUnique({

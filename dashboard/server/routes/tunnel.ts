@@ -15,7 +15,7 @@ router.get('/status', async (_req, res) => {
 router.post('/start', async (_req, res) => {
   try {
     const config = await prisma.config.findUnique({ where: { id: 'main' } })
-    const port = config?.tunnelPort ?? 20128
+    const port = config?.tunnelPort ?? (Number(process.env.PORT) || 3000)
     const url = await startTunnel(port)
     res.json({ running: true, url })
   } catch (e: any) {

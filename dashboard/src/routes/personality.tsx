@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Save, RotateCcw, Upload } from 'lucide-react'
+import { Save, Upload } from 'lucide-react'
 import { api, type Personality, type Settings } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -43,7 +43,7 @@ export default function PersonalityPage() {
       reader.onload = () => resolve(reader.result as string)
       reader.readAsDataURL(file)
     })
-    const updated = await api.updateSettings({ avatarUrl: base64 } as any)
+    await api.updateSettings({ avatarUrl: base64 } as any)
     setSettings(prev => prev ? { ...prev, avatarUrl: base64 } : null)
   }
 

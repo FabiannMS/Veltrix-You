@@ -1,5 +1,3 @@
-import { BarChart3 } from 'lucide-react'
-
 interface Bucket {
   time: number
   in: number

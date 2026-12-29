@@ -9,7 +9,7 @@
     "dev": "npm --prefix dashboard run dev",
     "build": "npm --prefix dashboard run build",
     "start": "npm --prefix dashboard run start",
-    "lint": "npm --prefix dashboard exec -- tsc --noEmit -p dashboard/tsconfig.json"
+    "lint": "npm --prefix dashboard exec -- tsc --noEmit -p dashboard/tsconfig.json && npm --prefix dashboard exec -- tsc --noEmit -p dashboard/tsconfig.node.json"
   },
   "dependencies": {
     "chrome-devtools-mcp": "^1.3.0",

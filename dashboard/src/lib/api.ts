@@ -1,8 +1,31 @@
-const BASE = '/api'
+const SERVER_URL_KEY = 'veltrix_server_url'
+
+export function getServerUrl(): string {
+  try {
+    const saved = localStorage.getItem(SERVER_URL_KEY)?.trim()
+    if (saved) return saved.replace(/\/+$/, '')
+  } catch {}
+  const envUrl = (import.meta.env.VITE_API_URL || '').trim()
+  return envUrl ? envUrl.replace(/\/+$/, '') : ''
+}
+
+export function setServerUrl(url: string): void {
+  const cleaned = url.trim().replace(/\/+$/, '')
+  try {
+    if (cleaned) localStorage.setItem(SERVER_URL_KEY, cleaned)
+    else localStorage.removeItem(SERVER_URL_KEY)
+  } catch {}
+}
+
+export function apiUrl(path: string): string {
+  const normalized = path.startsWith('/') ? path : `/${path}`
+  const base = getServerUrl()
+  return `${base}/api${normalized}`
+}
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const token = localStorage.getItem('token')
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await fetch(apiUrl(path), {
     ...options,
     headers: {
       'Content-Type': 'application/json',

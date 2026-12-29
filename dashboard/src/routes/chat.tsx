@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 import ChatSidebar from '@/components/chat-sidebar'
 import Markdown from '@/components/markdown'
 import { useTheme } from '@/lib/theme-context'
-import { api } from '@/lib/api'
+import { api, apiUrl } from '@/lib/api'
 
 interface Message {
   id?: string
@@ -104,7 +104,7 @@ export default function ChatPage() {
   async function loadChat(id: string) {
     setChatId(id); setMessages([]); setError('')
     try {
-      const res = await fetch('/api/chats/' + id + '/messages', {
+      const res = await fetch(apiUrl('/chats/' + id + '/messages'), {
         headers: { Authorization: 'Bearer ' + localStorage.getItem('token') },
       })
       setMessages((await res.json()).map((m: any) => ({ id: m.id, role: m.role, content: m.content })))
@@ -135,7 +135,7 @@ export default function ChatPage() {
     let currentChatId = chatId
     if (!currentChatId) {
       try {
-        const chat = await fetch('/api/chats', {
+        const chat = await fetch(apiUrl('/chats'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('token') },
           body: JSON.stringify({ title: 'New Chat' }),
@@ -149,7 +149,7 @@ export default function ChatPage() {
         ...messages.map(m => ({ role: m.role, content: m.content })),
         { role: 'user', content: userContent, ...(fileData ? { file: fileData } : {}) },
       ]
-      const res = await fetch('/api/chat/stream', {
+      const res = await fetch(apiUrl('/chat/stream'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chatId: currentChatId, messages: apiMessages }),

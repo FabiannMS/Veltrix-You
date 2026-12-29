@@ -6,8 +6,12 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node"],
+    "typeRoots": ["./node_modules/@types", "../node_modules/@types"],
     "outDir": "dist-server",
     "rootDir": "server"
   },
-  "include": ["server"]
+  "include": ["server"],
+  "exclude": ["node_modules", "dist", "dist-server", "android"]
 }
