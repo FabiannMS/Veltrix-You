@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router'
+import DownloadPage from './routes/download'
 import LoginPage from './routes/login'
 import DashboardLayout from './routes/dashboard-layout'
 import ProvidersPage from './routes/providers'
@@ -29,22 +30,19 @@ export default function App() {
     setToken(null)
   }
 
-  function openChat() {
-    window.location.href = '/chat'
-  }
-
   return (
     <Routes>
+      <Route path="/" element={<DownloadPage />} />
       <Route path="chat" element={<ChatPage />} />
       {!token ? (
         <>
           <Route path="/login" element={<LoginPage onLogin={onLogin} />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </>
       ) : (
         <>
           <Route element={<DashboardLayout onLogout={onLogout} />}>
-            <Route index element={<OverviewPage />} />
+            <Route path="dashboard" element={<OverviewPage />} />
             <Route path="providers" element={<ProvidersPage />} />
             <Route path="personality" element={<PersonalityPage />} />
             <Route path="tunnel" element={<TunnelPage />} />

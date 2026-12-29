@@ -244,7 +244,7 @@ export default function ChatPage() {
             </button>
             {dropdown && (
               <div className="absolute right-0 top-10 w-56 bg-card border border-border rounded-xl shadow-xl py-1.5 z-50">
-                <button onClick={() => { setDropdown(false); navigate('/') }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors">
+                <button onClick={() => { setDropdown(false); navigate('/dashboard') }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors">
                   <LayoutDashboard size={15} className="text-muted-foreground" /> Dashboard
                 </button>
                 <button onClick={() => { setDropdown(false); navigate('/personality') }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors">

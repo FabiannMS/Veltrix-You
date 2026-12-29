@@ -21,7 +21,7 @@ export default function LoginPage({ onLogin }: Props) {
     try {
       const res = await api.login(password)
       onLogin(res.token)
-      navigate('/')
+      navigate('/dashboard')
     } catch {
       setError('Invalid password')
     } finally {
