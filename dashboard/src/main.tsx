@@ -1,18 +1,21 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router'
+import { BrowserRouter, HashRouter, Routes, Route } from 'react-router'
 import { ThemeProvider } from './lib/theme-context'
+import { isNativeApp } from './lib/api'
 import App from './App'
 import './styles/globals.css'
 
+const Router = isNativeApp() ? HashRouter : BrowserRouter
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <Router>
       <ThemeProvider>
         <Routes>
           <Route path="/*" element={<App />} />
         </Routes>
       </ThemeProvider>
-    </BrowserRouter>
+    </Router>
   </StrictMode>
 )

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router'
+import { AUTH_CHANGE_EVENT, isNativeApp } from '@/lib/api'
 import DownloadPage from './routes/download'
 import LoginPage from './routes/login'
 import DashboardLayout from './routes/dashboard-layout'
@@ -13,36 +14,44 @@ import SkillsPage from './routes/skills'
 
 export default function App() {
   const [token, setToken] = useState(() => localStorage.getItem('token'))
+  const native = isNativeApp()
 
   useEffect(() => {
-    function handleStorage() { setToken(localStorage.getItem('token')) }
-    window.addEventListener('storage', handleStorage)
-    return () => window.removeEventListener('storage', handleStorage)
+    function syncToken() { setToken(localStorage.getItem('token')) }
+    window.addEventListener('storage', syncToken)
+    window.addEventListener(AUTH_CHANGE_EVENT, syncToken)
+    return () => {
+      window.removeEventListener('storage', syncToken)
+      window.removeEventListener(AUTH_CHANGE_EVENT, syncToken)
+    }
   }, [])
 
   function onLogin(t: string) {
     localStorage.setItem('token', t)
     setToken(t)
+    window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
   }
 
   function onLogout() {
     localStorage.removeItem('token')
     setToken(null)
+    window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
   }
 
   return (
     <Routes>
-      <Route path="/" element={<DownloadPage />} />
+      {!native && <Route path="/download" element={<DownloadPage />} />}
       <Route path="chat" element={<ChatPage />} />
       {!token ? (
         <>
           <Route path="/login" element={<LoginPage onLogin={onLogin} />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </>
       ) : (
         <>
           <Route element={<DashboardLayout onLogout={onLogout} />}>
-            <Route path="dashboard" element={<OverviewPage />} />
+            <Route index element={<OverviewPage />} />
+            <Route path="dashboard" element={<Navigate to="/" replace />} />
             <Route path="providers" element={<ProvidersPage />} />
             <Route path="personality" element={<PersonalityPage />} />
             <Route path="tunnel" element={<TunnelPage />} />

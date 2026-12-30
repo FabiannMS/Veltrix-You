@@ -9,7 +9,7 @@ import { useTheme } from '@/lib/theme-context'
 interface Props { onLogout: () => void }
 
 const navItems = [
-  { to: '/dashboard', label: 'Overview', icon: Info },
+  { to: '/', label: 'Overview', icon: Info },
   { to: '/chat', label: 'Chat', icon: MessageSquare },
   { to: '/providers', label: 'Providers', icon: Server },
   { to: '/personality', label: 'Personality', icon: Brain },
@@ -36,6 +36,7 @@ export default function DashboardLayout({ onLogout }: Props) {
   async function handleLogout() {
     try { await api.logout() } catch {}
     onLogout()
+    navigate('/login', { replace: true })
   }
 
   const sidebar = (
@@ -54,7 +55,7 @@ export default function DashboardLayout({ onLogout }: Props) {
           <NavLink
             key={item.to}
             to={item.to}
-            end={item.to === '/dashboard'}
+            end={item.to === '/'}
             onClick={() => setSidebarOpen(false)}
             className={({ isActive }) =>
               cn('flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors',
@@ -106,7 +107,7 @@ export default function DashboardLayout({ onLogout }: Props) {
             </button>
             {dropdown && (
               <div className="absolute right-0 top-10 w-48 bg-card border border-border rounded-xl shadow-xl py-1.5 z-50">
-                <button onClick={() => { setDropdown(false); navigate('/dashboard') }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted">
+                <button onClick={() => { setDropdown(false); navigate('/') }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted">
                   <LayoutDashboard size={15} className="text-muted-foreground" /> Dashboard
                 </button>
                 <button onClick={() => { setDropdown(false); navigate('/personality') }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted">

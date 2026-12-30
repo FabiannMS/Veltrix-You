@@ -46,9 +46,24 @@ jobs:
 
       - name: Build web frontend and sync Capacitor Android
         working-directory: dashboard
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL || '' }}
         run: |
           npm run build
           npx cap sync android
+
+      - name: Verify Capacitor Android web bundle
+        run: |
+          test -f dashboard/android/app/src/main/assets/public/index.html
+          test -f dashboard/android/app/src/main/assets/capacitor.config.json
+          ls dashboard/android/app/src/main/assets/public/assets/*.js >/dev/null
+          ls dashboard/android/app/src/main/assets/public/assets/*.css >/dev/null
+          if grep -q "Descarga APK para Android" dashboard/android/app/src/main/assets/public/index.html; then
+            echo "::error::index.html en Android todavía apunta a la página de descarga."
+            exit 1
+          fi
+          grep -q '"webDir": "dist"' dashboard/android/app/src/main/assets/capacitor.config.json
+          echo "Capacitor bundle verified."
 
       - name: Extract version from tag
         id: version

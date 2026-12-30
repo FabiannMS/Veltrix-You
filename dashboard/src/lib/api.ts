@@ -1,20 +1,48 @@
+import { Capacitor } from '@capacitor/core'
+
 const SERVER_URL_KEY = 'veltrix_server_url'
+export const AUTH_CHANGE_EVENT = 'veltrix:auth-change'
+
+export function isNativeApp(): boolean {
+  try {
+    return Capacitor.isNativePlatform()
+  } catch {
+    return false
+  }
+}
+
+export function normalizeServerUrl(raw: string): string {
+  const trimmed = raw.trim()
+  if (!trimmed) return ''
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`
+  return withScheme.replace(/\/+$/, '')
+}
 
 export function getServerUrl(): string {
   try {
     const saved = localStorage.getItem(SERVER_URL_KEY)?.trim()
-    if (saved) return saved.replace(/\/+$/, '')
+    if (saved) return normalizeServerUrl(saved)
   } catch {}
   const envUrl = (import.meta.env.VITE_API_URL || '').trim()
-  return envUrl ? envUrl.replace(/\/+$/, '') : ''
+  return envUrl ? normalizeServerUrl(envUrl) : ''
 }
 
-export function setServerUrl(url: string): void {
-  const cleaned = url.trim().replace(/\/+$/, '')
+export function setServerUrl(url: string): string {
+  const cleaned = normalizeServerUrl(url)
   try {
     if (cleaned) localStorage.setItem(SERVER_URL_KEY, cleaned)
     else localStorage.removeItem(SERVER_URL_KEY)
   } catch {}
+  return cleaned
+}
+
+export function hasBackendUrl(): boolean {
+  return !isNativeApp() || Boolean(getServerUrl())
+}
+
+export function clearAuthToken(): void {
+  localStorage.removeItem('token')
+  window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
 }
 
 export function apiUrl(path: string): string {
@@ -23,23 +51,74 @@ export function apiUrl(path: string): string {
   return `${base}/api${normalized}`
 }
 
+export class ApiError extends Error {
+  status: number
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
+export async function checkServerHealth(rawUrl?: string): Promise<{ ok: boolean; url: string; error?: string }> {
+  const target = rawUrl !== undefined ? normalizeServerUrl(rawUrl) : getServerUrl()
+  if (isNativeApp() && !target) {
+    return { ok: false, url: '', error: 'Ingresa la URL de tu servidor backend.' }
+  }
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), 8000)
+  try {
+    const res = await fetch(`${target}/api/health`, { method: 'GET', signal: controller.signal })
+    const contentType = res.headers.get('content-type') || ''
+    if (!res.ok) {
+      return { ok: false, url: target, error: `El servidor respondió con estado HTTP ${res.status}.` }
+    }
+    if (!contentType.includes('application/json')) {
+      return { ok: false, url: target, error: 'La URL no responde con la API JSON de Veltrix.' }
+    }
+    const data = await res.json()
+    if (data?.ok) {
+      return { ok: true, url: target }
+    }
+    return { ok: false, url: target, error: 'Respuesta inesperada del endpoint /api/health.' }
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      return { ok: false, url: target, error: 'Tiempo de espera agotado al conectar con el servidor.' }
+    }
+    return { ok: false, url: target, error: 'No se pudo conectar al servidor. Verifica la URL y que el backend esté activo.' }
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  if (!hasBackendUrl()) {
+    throw new ApiError('Configura la URL del servidor backend antes de continuar.', 0)
+  }
   const token = localStorage.getItem('token')
-  const res = await fetch(apiUrl(path), {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options?.headers,
-    },
-  })
+  let res: Response
+  try {
+    res = await fetch(apiUrl(path), {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options?.headers,
+      },
+    })
+  } catch {
+    throw new ApiError('No se pudo conectar con el servidor backend. Verifica la URL y tu conexión.', 0)
+  }
   if (!res.ok) {
     const err = await res.text()
-    if (res.status === 401) {
-      localStorage.removeItem('token')
-      window.location.href = '/login'
+    if (res.status === 401 && path !== '/auth/login') {
+      clearAuthToken()
     }
-    throw new Error(err)
+    throw new ApiError(err || `HTTP ${res.status}`, res.status)
+  }
+  const contentType = res.headers.get('content-type') || ''
+  if (!contentType.includes('application/json')) {
+    throw new ApiError('El servidor devolvió una página web en lugar de JSON. Verifica la URL del backend.', res.status)
   }
   return res.json()
 }

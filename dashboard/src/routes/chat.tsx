@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 import ChatSidebar from '@/components/chat-sidebar'
 import Markdown from '@/components/markdown'
 import { useTheme } from '@/lib/theme-context'
-import { api, apiUrl } from '@/lib/api'
+import { api, apiUrl, clearAuthToken, hasBackendUrl } from '@/lib/api'
 
 interface Message {
   id?: string
@@ -103,11 +103,19 @@ export default function ChatPage() {
 
   async function loadChat(id: string) {
     setChatId(id); setMessages([]); setError('')
+    const token = localStorage.getItem('token')
+    if (!hasBackendUrl() || !token) return
     try {
       const res = await fetch(apiUrl('/chats/' + id + '/messages'), {
-        headers: { Authorization: 'Bearer ' + localStorage.getItem('token') },
+        headers: { Authorization: 'Bearer ' + token },
       })
-      setMessages((await res.json()).map((m: any) => ({ id: m.id, role: m.role, content: m.content })))
+      if (!res.ok) return
+      const contentType = res.headers.get('content-type') || ''
+      if (!contentType.includes('application/json')) return
+      const data = await res.json()
+      if (Array.isArray(data)) {
+        setMessages(data.map((m: any) => ({ id: m.id, role: m.role, content: m.content })))
+      }
     } catch {}
   }
 
@@ -115,6 +123,10 @@ export default function ChatPage() {
 
   async function sendMessage() {
     if ((!input.trim() && !file) || streamingRef.current) return
+    if (!hasBackendUrl()) {
+      setError('Configura la URL del servidor backend en la pantalla de inicio de sesión para usar el chat.')
+      return
+    }
     setError(''); setStreaming(true); streamingRef.current = true
 
     const userContent = input.trim() || (file ? '[File: ' + file.name + ']' : '')
@@ -132,16 +144,28 @@ export default function ChatPage() {
     setMessages(prev => [...prev, userMsg])
     setInput('')
 
+    const token = localStorage.getItem('token')
     let currentChatId = chatId
-    if (!currentChatId) {
+    if (!currentChatId && token) {
       try {
-        const chat = await fetch(apiUrl('/chats'), {
+        const chatRes = await fetch(apiUrl('/chats'), {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('token') },
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
           body: JSON.stringify({ title: 'New Chat' }),
-        }).then(r => r.json())
-        currentChatId = chat.id; setChatId(chat.id)
-      } catch (e: any) { setError(e.message); setStreaming(false); streamingRef.current = false; return }
+        })
+        if (chatRes.status === 401) {
+          clearAuthToken()
+        } else if (chatRes.ok && (chatRes.headers.get('content-type') || '').includes('application/json')) {
+          const chat = await chatRes.json()
+          if (chat?.id) {
+            currentChatId = chat.id
+            setChatId(chat.id)
+          }
+        }
+      } catch (e: any) {
+        setError(e.message || 'No se pudo conectar con el servidor backend.')
+        setStreaming(false); streamingRef.current = false; return
+      }
     }
 
     try {
@@ -151,10 +175,17 @@ export default function ChatPage() {
       ]
       const res = await fetch(apiUrl('/chat/stream'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatId: currentChatId, messages: apiMessages }),
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
+        },
+        body: JSON.stringify({ ...(currentChatId ? { chatId: currentChatId } : {}), messages: apiMessages }),
       })
       if (!res.ok) throw new Error(await res.text())
+      const contentType = res.headers.get('content-type') || ''
+      if (contentType.includes('text/html')) {
+        throw new Error('La URL del backend devolvió HTML en lugar de un stream de IA. Verifica la configuración del servidor.')
+      }
 
       const reader = res.body?.getReader()
       const decoder = new TextDecoder()
@@ -209,8 +240,8 @@ export default function ChatPage() {
 
   async function handleLogout() {
     try { await api.logout() } catch {}
-    localStorage.removeItem('token')
-    window.location.href = '/login'
+    clearAuthToken()
+    navigate('/login', { replace: true })
   }
 
   return (
@@ -244,7 +275,7 @@ export default function ChatPage() {
             </button>
             {dropdown && (
               <div className="absolute right-0 top-10 w-56 bg-card border border-border rounded-xl shadow-xl py-1.5 z-50">
-                <button onClick={() => { setDropdown(false); navigate('/dashboard') }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors">
+                <button onClick={() => { setDropdown(false); navigate('/') }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors">
                   <LayoutDashboard size={15} className="text-muted-foreground" /> Dashboard
                 </button>
                 <button onClick={() => { setDropdown(false); navigate('/personality') }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors">

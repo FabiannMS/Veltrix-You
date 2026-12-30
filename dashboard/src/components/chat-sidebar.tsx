@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Plus, Search, X, Trash2, Edit3 } from 'lucide-react'
-import { api } from '@/lib/api'
+import { api, hasBackendUrl } from '@/lib/api'
 
 interface ChatSummary {
   id: string
@@ -37,9 +37,16 @@ export default function ChatSidebar({ visible, onClose, activeChatId, onSelectCh
   const [renameValue, setRenameValue] = useState('')
   const renameRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => { api.getChats().then(setChats).catch(() => {}) }, [visible])
+  useEffect(() => {
+    if (!hasBackendUrl() || !localStorage.getItem('token')) return
+    api.getChats().then(setChats).catch(() => {})
+  }, [visible])
 
-  function refreshChats() { api.getChats().then(setChats).catch(() => {}); onChatsChange() }
+  function refreshChats() {
+    if (!hasBackendUrl() || !localStorage.getItem('token')) return
+    api.getChats().then(setChats).catch(() => {})
+    onChatsChange()
+  }
 
   async function handleDelete(e: React.MouseEvent, id: string) {
     e.stopPropagation()
