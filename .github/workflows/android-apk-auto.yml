@@ -29,7 +29,7 @@ jobs:
   build-apk:
     name: Build Veltrix APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
       - name: Checkout repository
@@ -39,8 +39,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: dashboard/package-lock.json
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -53,7 +51,7 @@ jobs:
         with:
           packages: ''
 
-      - name: Install Android SDK 35 components
+      - name: Install Android SDK 35
         run: |
           yes | sdkmanager --licenses || true
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
@@ -64,17 +62,24 @@ jobs:
       - name: Install dashboard dependencies
         working-directory: dashboard
         run: |
-          npm install --include=dev --no-audit --no-fund
-          npm install --no-save --include=dev @capacitor/cli@7.6.11 --no-audit --no-fund
-          npx cap --version
-
+          npm install --include=dev --no-package-lock --no-audit --no-fund
+          npm ls @capacitor/core @capacitor/android
+          
       - name: Build web frontend
         working-directory: dashboard
         run: npm run build
 
       - name: Sync Capacitor Android
         working-directory: dashboard
-        run: ./node_modules/.bin/cap sync android
+        run: |
+          npm exec --yes --package=@capacitor/cli@7.6.11 -- cap sync android
+
+      - name: Verify Android project
+        working-directory: dashboard
+        run: |
+          test -f android/gradlew
+          test -f android/app/build.gradle
+          echo "Android project verified"
 
       - name: Build debug APK
         working-directory: dashboard/android
