@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Save, Upload } from 'lucide-react'
 import { api, type Personality, type Settings } from '@/lib/api'
+import { useTheme } from '@/lib/theme-context'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
@@ -29,6 +30,7 @@ export default function PersonalityPage() {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [saving, setSaving] = useState(false)
   const avatarRef = useRef<HTMLInputElement>(null)
+  const { setAvatarUrl } = useTheme()
 
   useEffect(() => {
     api.getPersonality().then(setPersonality)
@@ -45,6 +47,7 @@ export default function PersonalityPage() {
     })
     await api.updateSettings({ avatarUrl: base64 } as any)
     setSettings(prev => prev ? { ...prev, avatarUrl: base64 } : null)
+    setAvatarUrl(base64)
   }
 
   if (!personality) return <p className="text-muted-foreground">Loading...</p>

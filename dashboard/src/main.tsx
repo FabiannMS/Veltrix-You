@@ -7,6 +7,9 @@ import App from './App'
 import './styles/globals.css'
 
 const Router = isNativeApp() ? HashRouter : BrowserRouter
+if (isNativeApp()) {
+  document.title = 'Veltrix'
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

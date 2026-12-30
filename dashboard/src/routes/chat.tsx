@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 import ChatSidebar from '@/components/chat-sidebar'
 import Markdown from '@/components/markdown'
 import { useTheme } from '@/lib/theme-context'
-import { api, apiUrl, clearAuthToken, hasBackendUrl } from '@/lib/api'
+import { api, clearAuthToken, getDashboardHomePath, streamChatEvents } from '@/lib/api'
 
 interface Message {
   id?: string
@@ -103,16 +103,9 @@ export default function ChatPage() {
 
   async function loadChat(id: string) {
     setChatId(id); setMessages([]); setError('')
-    const token = localStorage.getItem('token')
-    if (!hasBackendUrl() || !token) return
+    if (!localStorage.getItem('token')) return
     try {
-      const res = await fetch(apiUrl('/chats/' + id + '/messages'), {
-        headers: { Authorization: 'Bearer ' + token },
-      })
-      if (!res.ok) return
-      const contentType = res.headers.get('content-type') || ''
-      if (!contentType.includes('application/json')) return
-      const data = await res.json()
+      const data = await api.getChatMessages(id)
       if (Array.isArray(data)) {
         setMessages(data.map((m: any) => ({ id: m.id, role: m.role, content: m.content })))
       }
@@ -123,10 +116,6 @@ export default function ChatPage() {
 
   async function sendMessage() {
     if ((!input.trim() && !file) || streamingRef.current) return
-    if (!hasBackendUrl()) {
-      setError('Configura la URL del servidor backend en la pantalla de inicio de sesión para usar el chat.')
-      return
-    }
     setError(''); setStreaming(true); streamingRef.current = true
 
     const userContent = input.trim() || (file ? '[File: ' + file.name + ']' : '')
@@ -148,22 +137,13 @@ export default function ChatPage() {
     let currentChatId = chatId
     if (!currentChatId && token) {
       try {
-        const chatRes = await fetch(apiUrl('/chats'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-          body: JSON.stringify({ title: 'New Chat' }),
-        })
-        if (chatRes.status === 401) {
-          clearAuthToken()
-        } else if (chatRes.ok && (chatRes.headers.get('content-type') || '').includes('application/json')) {
-          const chat = await chatRes.json()
-          if (chat?.id) {
-            currentChatId = chat.id
-            setChatId(chat.id)
-          }
+        const chat = await api.createChat('New Chat')
+        if (chat?.id) {
+          currentChatId = chat.id
+          setChatId(chat.id)
         }
       } catch (e: any) {
-        setError(e.message || 'No se pudo conectar con el servidor backend.')
+        setError(e.message || 'Failed to create chat')
         setStreaming(false); streamingRef.current = false; return
       }
     }
@@ -171,67 +151,35 @@ export default function ChatPage() {
     try {
       const apiMessages = [
         ...messages.map(m => ({ role: m.role, content: m.content })),
-        { role: 'user', content: userContent, ...(fileData ? { file: fileData } : {}) },
+        { role: 'user' as const, content: userContent, ...(fileData ? { file: fileData } : {}) },
       ]
-      const res = await fetch(apiUrl('/chat/stream'), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: 'Bearer ' + token } : {}),
-        },
-        body: JSON.stringify({ ...(currentChatId ? { chatId: currentChatId } : {}), messages: apiMessages }),
-      })
-      if (!res.ok) throw new Error(await res.text())
-      const contentType = res.headers.get('content-type') || ''
-      if (contentType.includes('text/html')) {
-        throw new Error('La URL del backend devolvió HTML en lugar de un stream de IA. Verifica la configuración del servidor.')
-      }
-
-      const reader = res.body?.getReader()
-      const decoder = new TextDecoder()
-      if (!reader) throw new Error('No response body')
-
-      let buffer = ''
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        buffer += decoder.decode(value, { stream: true })
-        const lines = buffer.split('\n')
-        buffer = lines.pop() ?? ''
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue
-          const data = line.slice(6).trim()
-          if (data === '[DONE]') { break }
-          try {
-            const json = JSON.parse(data)
-            if (json.type === 'error') { setError(json.error); break }
-            if (json.type === 'content') {
-              setMessages(prev => {
-                const c = [...prev]
-                const last = c[c.length - 1]
-                if (last?.role === 'assistant') {
-                  c[c.length - 1] = { ...last, content: last.content + json.content }
-                } else {
-                  c.push({ role: 'assistant', content: json.content })
-                }
-                return c
-              })
-            } else if (json.type === 'tool_call') {
-              setMessages(prev => [...prev, { role: 'tool_call', id: json.id, tool: json.tool, args: json.args, content: '', status: 'pending' }])
-            } else if (json.type === 'tool_result') {
-              setMessages(prev => {
-                const c = [...prev]
-                let idx = -1
-                for (let j = c.length - 1; j >= 0; j--) {
-                  if (c[j].role === 'tool_call' && c[j].id === json.id) { idx = j; break }
-                }
-                if (idx >= 0) {
-                  c[idx] = { ...c[idx], ok: json.ok, result: json.result, error: json.error, status: json.ok ? 'success' : 'error' }
-                }
-                return c
-              })
+      for await (const json of streamChatEvents(currentChatId, apiMessages)) {
+        if (json.type === 'error') { setError(json.error || 'Error'); break }
+        if (json.type === 'content' && json.content) {
+          setMessages(prev => {
+            const c = [...prev]
+            const last = c[c.length - 1]
+            if (last?.role === 'assistant') {
+              c[c.length - 1] = { ...last, content: last.content + json.content }
+            } else {
+              c.push({ role: 'assistant', content: json.content! })
             }
-          } catch {}
+            return c
+          })
+        } else if (json.type === 'tool_call') {
+          setMessages(prev => [...prev, { role: 'tool_call', id: json.id, tool: json.tool, args: json.args, content: '', status: 'pending' }])
+        } else if (json.type === 'tool_result') {
+          setMessages(prev => {
+            const c = [...prev]
+            let idx = -1
+            for (let j = c.length - 1; j >= 0; j--) {
+              if (c[j].role === 'tool_call' && c[j].id === json.id) { idx = j; break }
+            }
+            if (idx >= 0) {
+              c[idx] = { ...c[idx], ok: json.ok, result: json.result, error: json.error, status: json.ok ? 'success' : 'error' }
+            }
+            return c
+          })
         }
       }
     } catch (e: any) { setError(e.message) }
@@ -275,7 +223,7 @@ export default function ChatPage() {
             </button>
             {dropdown && (
               <div className="absolute right-0 top-10 w-56 bg-card border border-border rounded-xl shadow-xl py-1.5 z-50">
-                <button onClick={() => { setDropdown(false); navigate('/') }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors">
+                <button onClick={() => { setDropdown(false); navigate(getDashboardHomePath()) }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors">
                   <LayoutDashboard size={15} className="text-muted-foreground" /> Dashboard
                 </button>
                 <button onClick={() => { setDropdown(false); navigate('/personality') }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors">

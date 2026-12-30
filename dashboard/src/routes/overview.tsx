@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Server, Globe, Activity, RefreshCw, Cpu, Clock, Database, BarChart3, Squirrel, Zap, KeyRound, Check, AlertCircle, FolderOpen } from 'lucide-react'
-import { api, getServerUrl, type Provider, type TunnelStatus, type TokenUsage, type Settings } from '@/lib/api'
+import { api, getServerUrl, isStandaloneMode, type Provider, type TunnelStatus, type TokenUsage, type Settings } from '@/lib/api'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
@@ -52,7 +52,7 @@ export default function OverviewPage() {
 
   const activeProvider = providers.find((p) => p.isActive)
   const configuredProviders = providers.filter((p) => p.apiKey)
-  const serverUrl = getServerUrl() || window.location.origin
+  const serverUrl = isStandaloneMode() ? 'Local (Android)' : (getServerUrl() || window.location.origin)
 
   return (
     <div className="space-y-6">

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Play, Square, Copy, ExternalLink, RefreshCw, AlertCircle } from 'lucide-react'
-import { api, getServerUrl, type TunnelStatus } from '@/lib/api'
+import { api, getServerUrl, isStandaloneMode, type TunnelStatus } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -67,7 +67,7 @@ export default function TunnelPage() {
         <Card>
           <CardContent className="p-4 text-center">
             <p className="text-xs text-muted-foreground mb-1">Your Server</p>
-            <p className="text-sm font-mono">{getServerUrl() || window.location.origin}</p>
+            <p className="text-sm font-mono">{isStandaloneMode() ? 'Local (Android)' : (getServerUrl() || window.location.origin)}</p>
           </CardContent>
         </Card>
         <Card>

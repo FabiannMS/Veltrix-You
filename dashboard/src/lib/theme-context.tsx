@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { api, hasBackendUrl, type Settings } from './api'
+import { api, type Settings } from './api'
 
 interface ThemeContextType {
   themeMode: 'dark' | 'light'
@@ -29,7 +29,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [avatarUrl, setAvatarUrlState] = useState('')
 
   function fetchSettings() {
-    if (!hasBackendUrl()) return
     api.getSettings().then((s: Settings) => {
       if (s.themeMode) setThemeModeState(s.themeMode as 'dark' | 'light')
       if (s.themeAccent) setThemeAccentState(s.themeAccent)
@@ -48,7 +47,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   function setThemeMode(mode: 'dark' | 'light') {
     setThemeModeState(mode)
     localStorage.setItem('themeMode', mode)
-    if (hasBackendUrl() && localStorage.getItem('token')) {
+    if (localStorage.getItem('token')) {
       api.updateSettings({ themeMode: mode } as any).catch(() => {})
     }
   }
@@ -56,7 +55,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   function setThemeAccent(accent: string) {
     setThemeAccentState(accent)
     localStorage.setItem('themeAccent', accent)
-    if (hasBackendUrl() && localStorage.getItem('token')) {
+    if (localStorage.getItem('token')) {
       api.updateSettings({ themeAccent: accent } as any).catch(() => {})
     }
   }

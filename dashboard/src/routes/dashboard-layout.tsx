@@ -1,15 +1,15 @@
 import { useState, useRef, useEffect } from 'react'
 import { Outlet, NavLink, useNavigate } from 'react-router'
 import { Info, Server, Brain, ArrowUpRight, GitBranch, Lightbulb, MessageSquare, LogOut, X, Menu, LayoutDashboard, Brain as BrainIcon } from 'lucide-react'
-import { api } from '@/lib/api'
+import { api, getDashboardHomePath } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/lib/theme-context'
 
 interface Props { onLogout: () => void }
 
-const navItems = [
-  { to: '/', label: 'Overview', icon: Info },
+const buildNavItems = (homePath: string) => [
+  { to: homePath, label: 'Overview', icon: Info },
   { to: '/chat', label: 'Chat', icon: MessageSquare },
   { to: '/providers', label: 'Providers', icon: Server },
   { to: '/personality', label: 'Personality', icon: Brain },
@@ -24,6 +24,8 @@ export default function DashboardLayout({ onLogout }: Props) {
   const dropdownRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const { avatarUrl } = useTheme()
+  const homePath = getDashboardHomePath()
+  const navItems = buildNavItems(homePath)
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -55,7 +57,7 @@ export default function DashboardLayout({ onLogout }: Props) {
           <NavLink
             key={item.to}
             to={item.to}
-            end={item.to === '/'}
+            end={item.to === homePath}
             onClick={() => setSidebarOpen(false)}
             className={({ isActive }) =>
               cn('flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors',
@@ -107,7 +109,7 @@ export default function DashboardLayout({ onLogout }: Props) {
             </button>
             {dropdown && (
               <div className="absolute right-0 top-10 w-48 bg-card border border-border rounded-xl shadow-xl py-1.5 z-50">
-                <button onClick={() => { setDropdown(false); navigate('/') }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted">
+                <button onClick={() => { setDropdown(false); navigate(homePath) }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted">
                   <LayoutDashboard size={15} className="text-muted-foreground" /> Dashboard
                 </button>
                 <button onClick={() => { setDropdown(false); navigate('/personality') }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-muted">

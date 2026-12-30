@@ -30,7 +30,9 @@ jobs:
           java-version: '21'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
 
       - name: Install Android SDK 35 components
         run: |
@@ -42,15 +44,21 @@ jobs:
 
       - name: Install dashboard dependencies
         working-directory: dashboard
-        run: npm install --workspaces=false --no-audit --no-fund --ignore-scripts
+        run: |
+          npm install --include=dev --no-package-lock --no-audit --no-fund --ignore-scripts
+          npm ls @capacitor/core @capacitor/android
 
-      - name: Build web frontend and sync Capacitor Android
+      - name: Build web frontend
         working-directory: dashboard
         env:
+          VITE_APP_TARGET: android
           VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL || '' }}
+        run: npm run build
+
+      - name: Sync Capacitor Android
+        working-directory: dashboard
         run: |
-          npm run build
-          npx cap sync android
+          npm exec --yes --package=@capacitor/cli@7.6.11 -- cap sync android
 
       - name: Verify Capacitor Android web bundle
         run: |
@@ -60,6 +68,10 @@ jobs:
           ls dashboard/android/app/src/main/assets/public/assets/*.css >/dev/null
           if grep -q "Descarga APK para Android" dashboard/android/app/src/main/assets/public/index.html; then
             echo "::error::index.html en Android todavía apunta a la página de descarga."
+            exit 1
+          fi
+          if grep -rq "Backend URL (Android)" dashboard/android/app/src/main/assets/public/assets/; then
+            echo "::error::El bundle de Android todavía solicita Backend URL (Android)."
             exit 1
           fi
           grep -q '"webDir": "dist"' dashboard/android/app/src/main/assets/capacitor.config.json

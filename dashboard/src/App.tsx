@@ -38,20 +38,47 @@ export default function App() {
     window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
   }
 
+  if (native) {
+    return (
+      <Routes>
+        <Route path="chat" element={<ChatPage />} />
+        {!token ? (
+          <>
+            <Route path="/login" element={<LoginPage onLogin={onLogin} />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
+          </>
+        ) : (
+          <>
+            <Route element={<DashboardLayout onLogout={onLogout} />}>
+              <Route index element={<OverviewPage />} />
+              <Route path="dashboard" element={<Navigate to="/" replace />} />
+              <Route path="providers" element={<ProvidersPage />} />
+              <Route path="personality" element={<PersonalityPage />} />
+              <Route path="tunnel" element={<TunnelPage />} />
+              <Route path="combos" element={<CombosPage />} />
+              <Route path="skills" element={<SkillsPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </>
+        )}
+      </Routes>
+    )
+  }
+
   return (
     <Routes>
-      {!native && <Route path="/download" element={<DownloadPage />} />}
+      <Route path="/" element={<DownloadPage />} />
       <Route path="chat" element={<ChatPage />} />
       {!token ? (
         <>
           <Route path="/login" element={<LoginPage onLogin={onLogin} />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </>
       ) : (
         <>
+          <Route path="/login" element={<Navigate to="/dashboard" replace />} />
           <Route element={<DashboardLayout onLogout={onLogout} />}>
-            <Route index element={<OverviewPage />} />
-            <Route path="dashboard" element={<Navigate to="/" replace />} />
+            <Route path="dashboard" element={<OverviewPage />} />
             <Route path="providers" element={<ProvidersPage />} />
             <Route path="personality" element={<PersonalityPage />} />
             <Route path="tunnel" element={<TunnelPage />} />

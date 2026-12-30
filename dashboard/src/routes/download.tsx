@@ -123,7 +123,7 @@ export default function DownloadPage() {
       <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#0e0e13]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-6">
           <Link
-            to="/download"
+            to="/"
             className="text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0"
           >
             Veltrix

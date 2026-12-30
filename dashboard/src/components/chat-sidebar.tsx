@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Plus, Search, X, Trash2, Edit3 } from 'lucide-react'
-import { api, hasBackendUrl } from '@/lib/api'
+import { api } from '@/lib/api'
 
 interface ChatSummary {
   id: string
@@ -38,12 +38,12 @@ export default function ChatSidebar({ visible, onClose, activeChatId, onSelectCh
   const renameRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    if (!hasBackendUrl() || !localStorage.getItem('token')) return
+    if (!localStorage.getItem('token')) return
     api.getChats().then(setChats).catch(() => {})
   }, [visible])
 
   function refreshChats() {
-    if (!hasBackendUrl() || !localStorage.getItem('token')) return
+    if (!localStorage.getItem('token')) return
     api.getChats().then(setChats).catch(() => {})
     onChatsChange()
   }

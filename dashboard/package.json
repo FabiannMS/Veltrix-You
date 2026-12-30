@@ -9,7 +9,7 @@
     "start": "node dist-server/index.js",
     "start:ts": "tsx server/index.ts",
     "db:seed": "tsx server/prisma/seed.ts",
-    "cap:sync": "npm run build && npx cap sync android",
+    "cap:sync": "VITE_APP_TARGET=android npm run build && npx cap sync android",
     "cap:android": "npx cap open android"
   },
   "dependencies": {
