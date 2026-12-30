@@ -54,16 +54,16 @@ export default function LoginPage({ onLogin }: Props) {
             </div>
             {showServer && (
               <div className="space-y-1.5">
-                <Label htmlFor="serverUrl">Backend URL (Android / Termux)</Label>
+                <Label htmlFor="serverUrl">Backend URL (Android)</Label>
                 <Input
                   id="serverUrl"
                   type="url"
                   value={serverInput}
                   onChange={(e) => setServerInput(e.target.value)}
-                  placeholder="http://127.0.0.1:3000"
+                  placeholder="https://tu-servidor.com"
                 />
                 <p className="text-[11px] text-muted-foreground">
-                  Déjalo vacío en web. En APK usa tu servidor Termux o túnel.
+                  Déjalo vacío en web. En la APK usa la URL de tu servidor.
                 </p>
               </div>
             )}
@@ -77,7 +77,7 @@ export default function LoginPage({ onLogin }: Props) {
                 onClick={() => setShowServer((v) => !v)}
                 className="text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
-                {showServer ? 'Ocultar configuración de servidor' : 'Configurar servidor (Android / Termux)'}
+                {showServer ? 'Ocultar configuración de servidor' : 'Configurar servidor (Android)'}
               </button>
             </div>
           </form>
